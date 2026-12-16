@@ -1,0 +1,14 @@
+{
+  "totalBlocked": 1,
+  "byReason": {
+    "invalid_challenge_token": 1
+  },
+  "recentEvents": [
+    {
+      "id": "spm_1797320182897_6846",
+      "endpoint": "/api/testimonials/report",
+      "reason": "invalid_challenge_token",
+      "createdAt": "2026-12-15T07:36:22.897Z"
+    }
+  ]
+}

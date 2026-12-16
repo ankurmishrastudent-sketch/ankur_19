@@ -1,0 +1,22 @@
+{
+  "totalVisitors": 0,
+  "sessionsByDate": {},
+  "pageViewsByDate": {},
+  "totalPageViews": 0,
+  "sectionViews": {},
+  "serviceInterest": {},
+  "cvActions": {
+    "preview": 0,
+    "download": 0,
+    "open": 0
+  },
+  "weeklyHistory": [],
+  "lastUpdatedAt": "2026-12-13T10:29:54.196Z",
+  "webVitals": {
+    "samples": 0,
+    "lcpMs": 0,
+    "fcpMs": 0,
+    "cls": 0,
+    "ttfbMs": 0
+  }
+}

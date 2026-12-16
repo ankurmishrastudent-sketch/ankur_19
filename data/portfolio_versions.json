@@ -1,0 +1,524 @@
+[
+  {
+    "id": "ver_1797160709977_latest",
+    "versionNumber": 1,
+    "label": "Latest Version",
+    "createdAt": "2026-12-13T11:18:29.977Z",
+    "summary": "Current live portfolio (Luxury Obsidian/Ivory/Gold + FlipLink CV)",
+    "snapshot": {
+      "profile": {
+        "fullName": "Ankur Mishra",
+        "headline": "Think Beyond. Build With Purpose.",
+        "institution": "BBA Student | IIM Udaipur | Aspiring Business Professional",
+        "tagline": "Think Beyond. Build With Purpose.",
+        "introduction": "I am Ankur Mishra, currently pursuing BBA at IIM Udaipur, developing my perspective across business strategy, management, marketing, human resource management, entrepreneurship, and consulting.",
+        "careerObjectives": "",
+        "highlights": [
+          "BBA Student at Indian Institute of Management Udaipur",
+          "Core focus: Business Strategy, Leadership, Branding & Problem Solving",
+          "School House Discipline Captain (2024–2026) — Tagore House",
+          "Second Position — Debate Competition, Opposition Side"
+        ],
+        "availabilityStatus": "",
+        "photoUrl": "",
+        "photoCaption": "",
+        "showGreetingClock": true
+      },
+      "about": {
+        "heading": "Developing business perspective, leadership discipline, and problem-solving clarity.",
+        "leadQuote": "Think Beyond. Build With Purpose.",
+        "vision": "To build principled leadership perspective and strategic clarity—approaching complex management, brand, and organizational problems with discipline and long-term purpose.",
+        "mission": "To deepen my foundation in business, management, marketing, human resource management, entrepreneurship, and consulting through rigorous learning at IIM Udaipur and purposeful action.",
+        "philosophy": "Meaningful leadership begins with listening attentively, questioning assumptions through structured reasoning, and carrying everyday responsibilities with quiet consistency.",
+        "values": [
+          "Integrity & Accountability",
+          "Curiosity & Strategic Rigor",
+          "Purposeful Execution",
+          "Respectful Debate & Clarity"
+        ],
+        "paragraphs": [
+          "I am Ankur Mishra, currently pursuing BBA at IIM Udaipur. I have a strong interest in business, management, marketing, human resource management, entrepreneurship and consulting.",
+          "I am interested in developing my understanding of business strategy, leadership, branding and problem-solving."
+        ],
+        "careerInterests": "Business · Management · Marketing · Human Resource Management · Entrepreneurship · Consulting",
+        "strengths": [
+          "Leadership discipline & campus accountability",
+          "Structured problem-solving & critical reasoning",
+          "Clear communication & opposition debate advocacy",
+          "Strategic perspective across management domains"
+        ],
+        "expertiseAreas": [
+          "Business Strategy & Management",
+          "Marketing & Branding",
+          "Human Resource Management",
+          "Entrepreneurship & Consulting"
+        ],
+        "pillars": [
+          {
+            "id": "pillar-strategy",
+            "title": "Business Strategy & Consulting",
+            "description": "Studying how organizations structure ambiguous challenges, evaluate options, and execute cohesive business decisions."
+          },
+          {
+            "id": "pillar-marketing",
+            "title": "Marketing & Branding",
+            "description": "Exploring customer positioning, brand communication, and value creation across competitive markets."
+          },
+          {
+            "id": "pillar-people",
+            "title": "Leadership & People Management",
+            "description": "Developing perspective in human resource management, campus leadership, and entrepreneurial teamwork."
+          }
+        ]
+      },
+      "showServicesSection": false,
+      "servicesComingSoon": true,
+      "services": [],
+      "internshipUpdate": {
+        "comingSoon": true,
+        "badgeLabel": "",
+        "heading": "Soon available for internship",
+        "description": "Open to meaningful opportunities across business management, consulting, marketing, human resource management, and entrepreneurship.",
+        "organization": "",
+        "role": "",
+        "period": "",
+        "location": "",
+        "summary": "",
+        "highlights": []
+      },
+      "education": [
+        {
+          "id": "edu-iimu",
+          "institution": "Indian Institute of Management Udaipur",
+          "degree": "Bachelor of Business Administration (BBA)",
+          "period": "2026 – Present",
+          "location": "Udaipur, Rajasthan",
+          "details": "Undergraduate business education building foundations across management, marketing, human resource management, entrepreneurship, and consulting."
+        },
+        {
+          "id": "edu-kv",
+          "institution": "PM SHRI Kendriya Vidyalaya, IIM Lucknow",
+          "degree": "Senior Secondary Education (Class XII — Commerce)",
+          "period": "2024 – 2026",
+          "location": "Lucknow, Uttar Pradesh",
+          "details": "Served as School House Discipline Captain (2024–2026) for Tagore House while building foundations in commerce and public speaking."
+        }
+      ],
+      "projects": [],
+      "competitions": [],
+      "certifications": [],
+      "skills": [
+        {
+          "id": "skill-hrm",
+          "name": "Human Resource Management",
+          "category": "People & Organization",
+          "focus": "Understanding organizational culture, talent alignment, team motivation, and people operations."
+        },
+        {
+          "id": "skill-marketing",
+          "name": "Marketing & Branding",
+          "category": "Marketing & Consulting",
+          "focus": "Exploring customer positioning, brand clarity, value propositions, and audience communication."
+        },
+        {
+          "id": "skill-entrepreneurship",
+          "name": "Entrepreneurship",
+          "category": "Management & Strategy",
+          "focus": "Developing perspective on venture creation, problem discovery, and sustainable business models."
+        },
+        {
+          "id": "skill-consulting",
+          "name": "Consulting",
+          "category": "Marketing & Consulting",
+          "focus": "Breaking down business challenges into structured frameworks, insights, and actionable recommendations."
+        },
+        {
+          "id": "skill-management",
+          "name": "Management",
+          "category": "Management & Strategy",
+          "focus": "Learning cross-functional coordination, planning discipline, and purposeful organizational execution."
+        },
+        {
+          "id": "skill-leadership",
+          "name": "Leadership",
+          "category": "People & Organization",
+          "focus": "Demonstrated responsibility through house discipline leadership, peer coordination, and accountability."
+        },
+        {
+          "id": "skill-communication",
+          "name": "Communication",
+          "category": "Leadership & Execution",
+          "focus": "Articulate reasoning and persuasive delivery refined through debate competition and structured writing."
+        },
+        {
+          "id": "skill-problem-solving",
+          "name": "Problem Solving",
+          "category": "Leadership & Execution",
+          "focus": "Applying analytical logic to examine competing viewpoints and formulate balanced business responses."
+        }
+      ],
+      "leadership": [
+        {
+          "id": "lead-captain",
+          "title": "School House Discipline Captain (2024–2026)",
+          "context": "Tagore House · PM SHRI KV IIM Lucknow",
+          "period": "2024–2026",
+          "category": "Leadership",
+          "description": "Entrusted with maintaining house discipline, coordinating student conduct, and supporting Tagore House representation across school activities."
+        },
+        {
+          "id": "lead-tagore",
+          "title": "Tagore House",
+          "context": "House Representation & Team Coordination",
+          "period": "2024–2026",
+          "category": "Leadership & Community",
+          "description": "Active leadership contributor within Tagore House, promoting collective discipline, participation, and collaborative spirit."
+        },
+        {
+          "id": "lead-debate",
+          "title": "Second Position — Debate Competition, Opposition Side",
+          "context": "Public Speaking & Structured Argumentation",
+          "period": "Verified Achievement",
+          "category": "Achievement",
+          "description": "Secured Second Position representing the Opposition Side, demonstrating structured rebuttal, critical reasoning, and poised communication."
+        }
+      ],
+      "journey": [
+        {
+          "id": "jrn-iimu",
+          "period": "2026 – Present",
+          "title": "BBA Undergraduate Studies",
+          "organization": "Indian Institute of Management Udaipur",
+          "category": "Academic Progress",
+          "location": "Udaipur, Rajasthan",
+          "description": "Pursuing BBA at IIM Udaipur with focused academic curiosity across business, management, marketing, HRM, entrepreneurship, and consulting."
+        },
+        {
+          "id": "jrn-hmm-presentation",
+          "period": "Nov 2026",
+          "title": "Presentation Skills — Harvard ManageMentor",
+          "organization": "Harvard ManageMentor",
+          "category": "Courses & Learning",
+          "location": "Online",
+          "description": "Completed structured coursework in executive presentation design and audience clarity."
+        },
+        {
+          "id": "jrn-hmm-writing",
+          "period": "Nov 2026",
+          "title": "Writing Skill — Harvard ManageMentor",
+          "organization": "Harvard ManageMentor",
+          "category": "Courses & Learning",
+          "location": "Online",
+          "description": "Completed structured coursework in clear business writing and concise stakeholder communication."
+        },
+        {
+          "id": "jrn-captain",
+          "period": "2024 – 2026",
+          "title": "School House Discipline Captain — Tagore House",
+          "organization": "PM SHRI Kendriya Vidyalaya, IIM Lucknow",
+          "category": "Personal Milestones",
+          "location": "Lucknow, Uttar Pradesh",
+          "description": "Led Tagore House discipline responsibilities (2024–2026) and earned Second Position in Debate Competition (Opposition Side)."
+        }
+      ],
+      "blogPosts": [],
+      "testimonials": [],
+      "contact": {
+        "name": "Ankur Mishra",
+        "phone": "+91 9651863811",
+        "whatsappNumber": "+919651863811",
+        "email": "ankurmishrastudent@gmail.com",
+        "linkedinUrl": "https://linkedin.com/in/ankur-mishra-359ab1416",
+        "linkedinHandle": "linkedin.com/in/ankur-mishra-359ab1416",
+        "location": "Udaipur / Lucknow, India",
+        "availabilityHours": "Monday – Saturday",
+        "cvFlipLinkUrl": "https://go.fliplink.me/view/DF2EB8A1-9589-473F-9D47-3E9C7F4517B2",
+        "resumeFileUrl": "/api/resume/download",
+        "resumeDownloadName": "Ankur_Mishra_Resume.pdf",
+        "resumeOriginalName": "Ankur_Mishra_Professional_Resume.pdf",
+        "resumeUpdatedAt": "2026-12-13",
+        "emailNotificationsEnabled": true,
+        "notificationEmail": "ankurmishrastudent@gmail.com"
+      },
+      "design": {
+        "defaultTheme": "dark",
+        "displayFont": "Cormorant Garamond",
+        "bodyFont": "Manrope",
+        "accentLight": "#9A7B3E",
+        "accentDark": "#C9A96E",
+        "bgLightPrimary": "#FAF8F3",
+        "bgLightSecondary": "#F1ECE2",
+        "bgDarkPrimary": "#07080A",
+        "bgDarkSecondary": "#111318",
+        "containerWidth": "standard",
+        "sectionSpacing": "standard",
+        "cardRadius": "rounded",
+        "heroLayout": "split"
+      },
+      "navigation": {
+        "brandLabel": "ANKUR MISHRA",
+        "items": [
+          {
+            "id": "nav-about",
+            "label": "About",
+            "href": "#about",
+            "visible": true
+          },
+          {
+            "id": "nav-interests",
+            "label": "Focus",
+            "href": "#interests",
+            "visible": true
+          },
+          {
+            "id": "nav-projects",
+            "label": "Projects",
+            "href": "#projects",
+            "visible": true
+          },
+          {
+            "id": "nav-leadership",
+            "label": "Leadership",
+            "href": "#leadership",
+            "visible": true
+          },
+          {
+            "id": "nav-skills",
+            "label": "Skills",
+            "href": "#skills",
+            "visible": true
+          },
+          {
+            "id": "nav-resume",
+            "label": "CV",
+            "href": "#resume",
+            "visible": true
+          },
+          {
+            "id": "nav-blog",
+            "label": "Insights",
+            "href": "#blog",
+            "visible": true
+          },
+          {
+            "id": "nav-contact",
+            "label": "Contact",
+            "href": "#contact",
+            "visible": true
+          }
+        ],
+        "ctaLabel": "Book a Meeting",
+        "ctaHref": "#book-meeting",
+        "ctaVisible": false
+      },
+      "heroContent": {
+        "availabilityHeading": "Executive Dossier",
+        "ctaViewCv": "View FlipLink CV",
+        "ctaExploreWork": "Explore Portfolio",
+        "ctaBookMeeting": "Book a Meeting",
+        "ctaConnect": "LinkedIn",
+        "dossierTitle": "Verified Profile",
+        "highlightsHeading": "Core Pillars",
+        "summaryCards": [
+          {
+            "id": "sum-program",
+            "kicker": "01 · Education",
+            "title": "BBA Student",
+            "subtitle": "Indian Institute of Management Udaipur"
+          },
+          {
+            "id": "sum-role",
+            "kicker": "02 · Focus Domains",
+            "title": "Business & Strategy",
+            "subtitle": "HRM, Marketing & Branding, Entrepreneurship & Consulting"
+          },
+          {
+            "id": "sum-leadership",
+            "kicker": "03 · Leadership",
+            "title": "School House Discipline Captain",
+            "subtitle": "Tagore House (2024–2026)"
+          },
+          {
+            "id": "sum-debate",
+            "kicker": "04 · Achievement",
+            "title": "Debate Competition",
+            "subtitle": "Second Position — Opposition Side"
+          }
+        ]
+      },
+      "footerContent": {
+        "copyrightText": "© 2026 Ankur Mishra. All Rights Reserved.",
+        "adminSignInLabel": "Admin Sign In",
+        "showVisitorCount": true
+      },
+      "builtInSections": [
+        {
+          "id": "about",
+          "name": "About, Vision & Philosophy",
+          "kicker": "02 — About & Philosophy",
+          "title": "Think Beyond. Build With Purpose.",
+          "subtitle": "Business perspective, disciplined leadership, and long-term strategic clarity.",
+          "visible": true,
+          "order": 20,
+          "backgroundTone": "alt"
+        },
+        {
+          "id": "interests",
+          "name": "Featured Venture & Business Interests",
+          "kicker": "03 — Strategic Interests",
+          "title": "Five Core Business & Management Disciplines",
+          "subtitle": "Building analytical and leadership fluency in HRM, Marketing & Branding, Entrepreneurship, Consulting, and Management at IIM Udaipur.",
+          "visible": true,
+          "order": 30,
+          "backgroundTone": "default"
+        },
+        {
+          "id": "projects",
+          "name": "Selected Projects",
+          "kicker": "04 — Selected Projects & Case Studies",
+          "title": "Case Studies, Branding & Academic Work",
+          "subtitle": "Curated portfolio work across Business Case Studies, Marketing & Branding, Entrepreneurship, Management, and Consulting.",
+          "visible": true,
+          "order": 40,
+          "backgroundTone": "alt"
+        },
+        {
+          "id": "leadership",
+          "name": "Experience & Leadership",
+          "kicker": "05 — Experience & Leadership",
+          "title": "House Leadership & Campus Discipline",
+          "subtitle": "School House Discipline Captain (2024–2026) for Tagore House at PM SHRI Kendriya Vidyalaya, IIM Lucknow.",
+          "visible": true,
+          "order": 50,
+          "backgroundTone": "default"
+        },
+        {
+          "id": "achievements",
+          "name": "Achievements & Recognition",
+          "kicker": "06 — Achievements & Milestones",
+          "title": "Verified Distinctions & Honours",
+          "subtitle": "Public speaking recognition, house representation, and leadership discipline.",
+          "visible": true,
+          "order": 60,
+          "backgroundTone": "alt"
+        },
+        {
+          "id": "skills",
+          "name": "Skills & Expertise",
+          "kicker": "07 — Skills & Competencies",
+          "title": "Core Business & Leadership Competencies",
+          "subtitle": "Domain breakdown across management, people, branding, communication, and strategy.",
+          "visible": true,
+          "order": 70,
+          "backgroundTone": "default"
+        },
+        {
+          "id": "education",
+          "name": "Education (Merged into 08 CV)",
+          "kicker": "08 — Education & Official FlipLink CV",
+          "title": "Academic Foundation & Official FlipLink CV",
+          "subtitle": "Merged into section 08 Education & Official FlipLink CV.",
+          "visible": false,
+          "order": 80,
+          "backgroundTone": "alt"
+        },
+        {
+          "id": "resume",
+          "name": "Education & Official FlipLink CV",
+          "kicker": "08 — Education & Official FlipLink CV",
+          "title": "Academic Foundation & Official FlipLink CV",
+          "subtitle": "Verified academic journey and official interactive FlipLink CV.",
+          "visible": true,
+          "order": 85,
+          "backgroundTone": "alt"
+        },
+        {
+          "id": "journey",
+          "name": "Academic Journey & Milestones",
+          "kicker": "09 — Academic Journey",
+          "title": "Milestones, Coursework & Future Ambitions",
+          "subtitle": "Chronological progression across formal academics, structured coursework, and leadership.",
+          "visible": true,
+          "order": 88,
+          "backgroundTone": "default"
+        },
+        {
+          "id": "blog",
+          "name": "Ideas & Insights",
+          "kicker": "10 — Ideas & Insights",
+          "title": "Business Perspectives, Leadership & Entrepreneurship",
+          "subtitle": "Searchable essays, learning reflections, and commentary on management, branding, and strategy.",
+          "visible": true,
+          "order": 90,
+          "backgroundTone": "alt"
+        },
+        {
+          "id": "internship",
+          "name": "Internship Section",
+          "kicker": "Availability",
+          "title": "Internship & Collaboration Availability",
+          "subtitle": "Open to meaningful learning opportunities and student collaborations.",
+          "visible": false,
+          "order": 91,
+          "backgroundTone": "default"
+        },
+        {
+          "id": "services",
+          "name": "Internship Availability",
+          "kicker": "Availability",
+          "title": "Soon available for internship",
+          "subtitle": "",
+          "visible": false,
+          "order": 92,
+          "backgroundTone": "alt"
+        },
+        {
+          "id": "testimonials",
+          "name": "Testimonials & Feedback",
+          "kicker": "11 — Endorsements & Moderated Feedback",
+          "title": "Verified Notes & Respectful Feedback",
+          "subtitle": "",
+          "visible": true,
+          "order": 95,
+          "backgroundTone": "default"
+        },
+        {
+          "id": "contact",
+          "name": "Contact / Let's Connect",
+          "kicker": "12 — Contact / Let's Connect",
+          "title": "Let's Connect",
+          "subtitle": "Reach out for academic collaborations, student initiatives, or business conversations via message, Email, or LinkedIn.",
+          "visible": true,
+          "order": 100,
+          "backgroundTone": "alt"
+        },
+        {
+          "id": "certifications",
+          "name": "Certifications (Removed)",
+          "kicker": "",
+          "title": "",
+          "subtitle": "",
+          "visible": false,
+          "order": 990,
+          "backgroundTone": "default"
+        },
+        {
+          "id": "competitions",
+          "name": "Case Studies (Removed)",
+          "kicker": "",
+          "title": "",
+          "subtitle": "",
+          "visible": false,
+          "order": 995,
+          "backgroundTone": "default"
+        }
+      ],
+      "customSections": [],
+      "customPages": [],
+      "updatedAt": "2026-12-13T11:18:29.977Z",
+      "lastPublishedAt": "2026-12-13T11:18:29.977Z",
+      "lastSyncedAt": "2026-12-13T11:18:29.977Z",
+      "syncVersion": "v5-luxury-executive"
+    }
+  }
+]

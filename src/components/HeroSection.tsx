@@ -1,32 +1,49 @@
-import { ArrowRight, Download, Moon, Sun } from 'lucide-react';
-import { motion } from 'motion/react';
-import { useEffect, useState } from 'react';
-import type { ContactInfo, ProfileInfo } from '../types/portfolio.ts';
+import {
+  ArrowRight,
+  BookOpen,
+  Briefcase,
+  ExternalLink,
+  Github,
+  Instagram,
+  Mail,
+  Moon,
+  Sun,
+} from 'lucide-react';
+import { motion, useReducedMotion } from 'motion/react';
+import { useEffect, useState, type MouseEvent } from 'react';
+import {
+  DEFAULT_HERO_CONTENT,
+  OFFICIAL_CV_FLIPLINK_URL,
+  PORTFOLIO_INTERESTS,
+} from '../data/defaultPortfolio.ts';
+import { useLanguage } from '../i18n/translations.ts';
+import type { ContactInfo, HeroCustomText, ProfileInfo } from '../types/portfolio.ts';
+import { sanitizeUrl } from '../utils/safeUrl.ts';
 
 interface HeroSectionProps {
   profile: ProfileInfo;
   contact: ContactInfo;
-  competitionCount: number;
-  certificationCount: number;
+  heroContent?: HeroCustomText;
+  heroLayout?: 'split' | 'centered';
   isDark: boolean;
   onToggleTheme: () => void;
-}
-
-function getGreeting(hour: number): string {
-  if (hour >= 5 && hour < 12) return 'Good Morning';
-  if (hour >= 12 && hour < 17) return 'Good Afternoon';
-  return 'Good Evening';
+  onTrackCvEvent?: (type: 'cv_open') => void;
+  onEnterRecruiterMode?: () => void;
 }
 
 export function HeroSection({
   profile,
   contact,
-  competitionCount,
-  certificationCount,
+  heroContent,
+  heroLayout = 'split',
   isDark,
   onToggleTheme,
+  onTrackCvEvent,
+  onEnterRecruiterMode,
 }: HeroSectionProps) {
   const [now, setNow] = useState<Date>(() => new Date());
+  const prefersReducedMotion = useReducedMotion();
+  const { t } = useLanguage();
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -35,225 +52,372 @@ export function HeroSection({
     return () => window.clearInterval(timer);
   }, []);
 
-  const greeting = getGreeting(now.getHours());
-  const formattedDate = now.toLocaleDateString('en-IN', {
+  const hc = {
+    ...DEFAULT_HERO_CONTENT,
+    ...(heroContent || {}),
+    summaryCards:
+      Array.isArray(heroContent?.summaryCards) && heroContent.summaryCards.length > 0
+        ? heroContent.summaryCards
+        : DEFAULT_HERO_CONTENT.summaryCards,
+  };
+
+  const hour = now.getHours();
+  const greeting =
+    hour >= 5 && hour < 12
+      ? t.hero.goodMorning
+      : hour >= 12 && hour < 17
+        ? t.hero.goodAfternoon
+        : t.hero.goodEvening;
+  const formattedDate = now.toLocaleDateString(t.localeTag, {
     weekday: 'long',
     day: 'numeric',
     month: 'long',
     year: 'numeric',
   });
-  const formattedTime = now.toLocaleTimeString('en-IN', {
+  const formattedTime = now.toLocaleTimeString(t.localeTag, {
     hour: '2-digit',
     minute: '2-digit',
     second: '2-digit',
     hour12: true,
   });
 
-  const hasPhoto = Boolean(profile.photoUrl && profile.photoUrl.trim().length > 0);
+  const safePhotoUrl = sanitizeUrl(profile.photoUrl, '');
+  const hasPhoto = Boolean(safePhotoUrl);
+  const highlights = Array.isArray(profile.highlights) ? profile.highlights : [];
+  const isCentered = heroLayout === 'centered';
+  const linkedinHref = sanitizeUrl(contact.linkedinUrl);
+  const githubHref = sanitizeUrl(contact.githubUrl || '', '');
+  const instagramHref = sanitizeUrl(contact.instagramUrl || '', '');
+  const flipLinkHref = sanitizeUrl(contact.cvFlipLinkUrl, OFFICIAL_CV_FLIPLINK_URL);
+  const [tilt, setTilt] = useState<{ rx: number; ry: number }>({ rx: 0, ry: 0 });
+
+  const handleCardMove = (e: MouseEvent<HTMLDivElement>) => {
+    if (prefersReducedMotion) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / Math.max(1, rect.width) - 0.5;
+    const y = (e.clientY - rect.top) / Math.max(1, rect.height) - 0.5;
+    setTilt({ rx: Number((-y * 5).toFixed(2)), ry: Number((x * 5).toFixed(2)) });
+  };
+
+  const trackCvAction = (type: 'cv_open') => {
+    onTrackCvEvent?.(type);
+  };
 
   return (
     <section
       id="top"
-      className="pt-6 pb-16 sm:pt-8 sm:pb-24 border-b border-slate-200/80 dark:border-[#181D27]"
+      className="relative overflow-hidden min-h-[calc(100vh-4rem)] flex flex-col justify-between pt-6 pb-14 sm:pt-8 sm:pb-20 border-b border-[#E2DACB] dark:border-[#242833] cms-bg-primary"
     >
-      <div className="max-w-[1200px] mx-auto px-5 sm:px-8">
-        {/* Hero Utility Strip: Live Greeting + Date + Time, Theme Toggle, Admin Access */}
-        <div className="flex flex-wrap items-center justify-between gap-4 pb-8 mb-12 border-b border-slate-200/70 dark:border-[#161B24]">
+      {/* Subtle Luxury Atmospheric Vignette */}
+      <motion.div
+        aria-hidden="true"
+        animate={
+          prefersReducedMotion
+            ? undefined
+            : { opacity: [0.38, 0.62, 0.38], scale: [1, 1.035, 1] }
+        }
+        transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }}
+        className="pointer-events-none absolute -top-48 left-1/2 -translate-x-1/2 w-[64rem] h-[26rem] rounded-full bg-gradient-to-r from-[#9A7B3E]/12 via-[#C9A96E]/18 to-[#9A7B3E]/12 dark:from-[#C9A96E]/14 dark:via-[#E5C98E]/10 dark:to-[#242833]/35 blur-3xl"
+      />
+
+      <div className="relative cms-container mx-auto px-5 sm:px-8 w-full my-auto">
+        {/* Hero Utility Strip */}
+        <div className="flex flex-wrap items-center justify-between gap-4 pb-5 mb-10 sm:mb-12 border-b border-[#E2DACB] dark:border-[#242833]">
           {profile.showGreetingClock ? (
             <div
-              className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs sm:text-[13px] text-slate-600 dark:text-slate-300"
+              className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs sm:text-[13px] text-[#545968] dark:text-[#A4A8B4]"
               aria-live="polite"
             >
-              <span className="font-semibold text-teal-700 dark:text-teal-400">{greeting}</span>
-              <span aria-hidden="true" className="text-slate-400 dark:text-slate-600">
+              <span className="font-semibold exec-gold-text">{greeting}</span>
+              <span aria-hidden="true" className="text-[#C7BFA9] dark:text-[#3A4050]">
                 ·
               </span>
               <span>{formattedDate}</span>
-              <span aria-hidden="true" className="text-slate-400 dark:text-slate-600">
+              <span aria-hidden="true" className="text-[#C7BFA9] dark:text-[#3A4050]">
                 ·
               </span>
-              <span className="font-mono-tabular text-slate-800 dark:text-slate-200">
+              <span className="font-mono-tabular text-[#0D0F14] dark:text-[#FAF8F3]">
                 {formattedTime}
               </span>
             </div>
           ) : (
-            <div className="text-xs sm:text-[13px] text-slate-600 dark:text-slate-400">
+            <div className="text-xs sm:text-[13px] text-[#545968] dark:text-[#A4A8B4]">
               {profile.institution}
             </div>
           )}
 
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex flex-wrap items-center gap-4 shrink-0">
+            {profile.availabilityStatus && (
+              <span className="text-xs font-medium exec-gold-text">
+                {profile.availabilityStatus}
+              </span>
+            )}
             <button
               type="button"
               onClick={onToggleTheme}
               aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-              className="inline-flex items-center gap-2 px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-[#1F2633] bg-white dark:bg-[#0D1017] text-slate-700 dark:text-slate-200 hover:border-slate-300 dark:hover:border-slate-600 transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
+              className="inline-flex items-center gap-2 px-3.5 py-1.5 text-xs font-medium rounded-lg border border-[#E2DACB] dark:border-[#242833] bg-[#F1ECE2] dark:bg-[#111318] text-[#0D0F14] dark:text-[#FAF8F3] hover:border-[#9A7B3E] dark:hover:border-[#C9A96E] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A96E]"
             >
               {isDark ? (
                 <>
-                  <Sun className="w-3.5 h-3.5 text-amber-400" aria-hidden="true" />
-                  <span>Light Mode</span>
+                  <Sun className="w-3.5 h-3.5 text-[#C9A96E]" aria-hidden="true" />
+                  <span>{t.hero.lightMode}</span>
                 </>
               ) : (
                 <>
-                  <Moon className="w-3.5 h-3.5 text-slate-700" aria-hidden="true" />
-                  <span>Dark Mode</span>
+                  <Moon className="w-3.5 h-3.5 text-[#9A7B3E]" aria-hidden="true" />
+                  <span>{t.hero.darkMode}</span>
                 </>
               )}
             </button>
           </div>
         </div>
 
-        {/* Hero Main Content */}
+        {/* Cinematic Hero Main Content */}
         <div
           className={
-            hasPhoto
-              ? 'grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch'
-              : 'max-w-4xl'
+            isCentered
+              ? 'flex flex-col items-center text-center gap-10 max-w-4xl mx-auto'
+              : 'grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-stretch'
           }
         >
-          {/* Typographic Hierarchy */}
           <motion.div
-            initial={{ opacity: 0, y: 14 }}
+            initial={prefersReducedMotion ? undefined : { opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-            className={hasPhoto ? 'lg:col-span-7 flex flex-col justify-between py-1' : 'py-2'}
+            transition={{ duration: 0.48, ease: [0.16, 1, 0.3, 1] }}
+            className={
+              isCentered
+                ? 'flex flex-col items-center py-1'
+                : 'lg:col-span-7 flex flex-col justify-between py-1'
+            }
           >
             <div>
-              <p className="text-sm sm:text-[15px] font-medium text-teal-700 dark:text-teal-400 tracking-wide mb-4">
-                {profile.headline}{' '}
-                <span aria-hidden="true" className="mx-1.5 text-slate-400 dark:text-slate-600">
-                  |
-                </span>{' '}
-                {profile.institution}
+              <p className="text-xs sm:text-[13px] font-mono-tabular uppercase tracking-[0.2em] exec-gold-text mb-4">
+                01 — Personal Brand · {profile.institution}
               </p>
 
               <h1
-                className="font-display font-extrabold tracking-tight text-slate-950 dark:text-white leading-[1.04] mb-5 text-balance"
-                style={{ fontSize: 'clamp(2.75rem, 5.6vw, 4.65rem)' }}
+                className="font-display font-semibold tracking-[0.06em] uppercase text-[#0D0F14] dark:text-[#FAF8F3] leading-[0.98] mb-4 text-balance"
+                style={{ fontSize: 'clamp(2.9rem, 6vw, 5.1rem)' }}
               >
                 {profile.fullName}
               </h1>
 
-              <p className="font-editorial italic text-xl sm:text-2xl text-slate-700 dark:text-slate-200 leading-snug mb-6 max-w-2xl">
-                &ldquo;{profile.tagline}&rdquo;
-              </p>
+              <motion.p
+                initial={prefersReducedMotion ? undefined : { opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.52, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+                className="font-editorial italic text-2xl sm:text-[1.85rem] font-medium exec-gold-text leading-snug mb-6 max-w-2xl"
+              >
+                {profile.headline}
+              </motion.p>
 
-              <p className="text-[15px] sm:text-base text-slate-600 dark:text-slate-300 leading-[1.75] max-w-2xl mb-10">
+              <p className="text-[15px] sm:text-base text-[#4A4E5D] dark:text-[#C5C0B6] leading-[1.85] max-w-2xl mb-7">
                 {profile.introduction}
               </p>
+
+              {/* Verified Core Interests Line (zero-pill unboxed typography) */}
+              <div className="mb-8 max-w-2xl">
+                <p className="text-[11px] font-mono-tabular uppercase tracking-[0.18em] exec-gold-text mb-2">
+                  {t.hero.interestsHeading}
+                </p>
+                <p className="text-xs sm:text-[13px] text-[#545968] dark:text-[#A4A8B4] leading-relaxed">
+                  {PORTFOLIO_INTERESTS.slice(0, 6).join('  ·  ')}
+                </p>
+              </div>
             </div>
 
-            {/* Action Row */}
-            <div className="flex flex-wrap items-center gap-3.5 pt-1">
+            {/* Required Hero CTAs: About Me, Official FlipLink CV, Recruiter Mode, Contact Me & Socials */}
+            <div
+              className={`flex flex-wrap items-center gap-2.5 sm:gap-3 pt-1 ${
+                isCentered ? 'justify-center' : ''
+              }`}
+            >
               <a
-                href={contact.resumeFileUrl}
-                download={contact.resumeDownloadName}
-                className="inline-flex items-center gap-2.5 px-6 py-3 text-sm font-semibold rounded-lg bg-slate-950 text-white hover:bg-slate-800 dark:bg-teal-500 dark:text-[#041014] dark:hover:bg-teal-400 transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#06080C]"
+                href="#about"
+                className="inline-flex items-center gap-2 px-5 py-3 text-sm font-semibold rounded-lg cms-accent-bg hover:opacity-92 transition-opacity duration-150 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A96E]"
               >
-                <Download className="w-4 h-4" aria-hidden="true" />
-                <span>Download My CV</span>
-              </a>
-
-              <a
-                href="#contact"
-                className="inline-flex items-center gap-2 px-5 py-3 text-sm font-semibold rounded-lg border border-slate-300 dark:border-[#232A38] bg-white dark:bg-[#0D1017] text-slate-900 dark:text-slate-100 hover:border-slate-400 dark:hover:border-slate-500 transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
-              >
-                <span>Contact Me</span>
+                <span>About Me</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </a>
 
               <a
-                href={contact.linkedinUrl}
+                href={flipLinkHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="Ankur Mishra LinkedIn Profile"
-                className="inline-flex items-center gap-2 px-4 py-3 text-sm font-medium rounded-lg border border-slate-200 dark:border-[#1E2430] text-slate-700 dark:text-slate-300 hover:text-teal-700 dark:hover:text-teal-400 hover:border-slate-300 dark:hover:border-slate-600 transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
+                onClick={() => trackCvAction('cv_open')}
+                className="inline-flex items-center gap-2 px-4 py-3 text-sm font-semibold rounded-lg border border-[#C9A96E]/65 bg-[#F1ECE2] dark:bg-[#111318] text-[#0D0F14] dark:text-[#FAF8F3] hover:border-[#9A7B3E] dark:hover:border-[#C9A96E] transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A96E]"
               >
-                <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
-                </svg>
-                <span>LinkedIn</span>
+                <BookOpen className="w-4 h-4 exec-gold-text" aria-hidden="true" />
+                <span>{t.hero.viewCv}</span>
+                <ExternalLink className="w-3.5 h-3.5 opacity-75" aria-hidden="true" />
               </a>
+
+              {onEnterRecruiterMode && (
+                <button
+                  type="button"
+                  onClick={onEnterRecruiterMode}
+                  className="inline-flex items-center gap-2 px-4 py-3 text-sm font-semibold rounded-lg border border-[#E2DACB] dark:border-[#242833] bg-[#F1ECE2]/70 dark:bg-[#111318] text-[#0D0F14] dark:text-[#FAF8F3] hover:border-[#9A7B3E] dark:hover:border-[#C9A96E] transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A96E]"
+                >
+                  <Briefcase className="w-4 h-4 exec-gold-text" aria-hidden="true" />
+                  <span>{t.hero.recruiterMode}</span>
+                </button>
+              )}
+
+              <a
+                href="#contact"
+                className="inline-flex items-center gap-2 px-4 py-3 text-sm font-medium rounded-lg border border-[#E2DACB] dark:border-[#242833] text-[#0D0F14] dark:text-[#EAE5DC] hover:border-[#9A7B3E] dark:hover:border-[#C9A96E] hover:text-[#9A7B3E] dark:hover:text-[#C9A96E] transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A96E]"
+              >
+                <Mail className="w-4 h-4 exec-gold-text" aria-hidden="true" />
+                <span>Contact Me</span>
+              </a>
+
+              <a
+                href={linkedinHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="LinkedIn Profile"
+                className="inline-flex items-center gap-1.5 px-3.5 py-3 text-sm font-medium rounded-lg border border-[#E2DACB] dark:border-[#242833] text-[#0D0F14] dark:text-[#EAE5DC] hover:border-[#9A7B3E] dark:hover:border-[#C9A96E] hover:text-[#9A7B3E] dark:hover:text-[#C9A96E] transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A96E]"
+              >
+                <span>{t.hero.linkedinProfile}</span>
+                <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+              </a>
+
+              {githubHref && (
+                <a
+                  href={githubHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="GitHub Profile"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-3 text-sm font-medium rounded-lg border border-[#E2DACB] dark:border-[#242833] text-[#0D0F14] dark:text-[#EAE5DC] hover:border-[#9A7B3E] dark:hover:border-[#C9A96E] transition-colors duration-150 whitespace-nowrap shrink-0"
+                >
+                  <Github className="w-4 h-4 exec-gold-text" aria-hidden="true" />
+                  <span>GitHub</span>
+                </a>
+              )}
+
+              {instagramHref && (
+                <a
+                  href={instagramHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Instagram Profile"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-3 text-sm font-medium rounded-lg border border-[#E2DACB] dark:border-[#242833] text-[#0D0F14] dark:text-[#EAE5DC] hover:border-[#9A7B3E] dark:hover:border-[#C9A96E] transition-colors duration-150 whitespace-nowrap shrink-0"
+                >
+                  <Instagram className="w-4 h-4 exec-gold-text" aria-hidden="true" />
+                  <span>Instagram</span>
+                </a>
+              )}
             </div>
           </motion.div>
 
-          {/* Optional Profile Photograph (only rendered if uploaded) */}
-          {hasPhoto && (
-            <motion.div
-              initial={{ opacity: 0, scale: 0.985 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.5, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-              className="lg:col-span-5"
-            >
-              <div className="relative w-full aspect-[3/4] lg:aspect-auto lg:h-full min-h-[380px] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#1E2430] bg-slate-100 dark:bg-[#0D1017]">
+          {/* Right Column: Editorial Portrait / Executive Dossier Card */}
+          <motion.div
+            initial={prefersReducedMotion ? undefined : { opacity: 0, scale: 0.985 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.5, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+            onMouseMove={handleCardMove}
+            onMouseLeave={() => setTilt({ rx: 0, ry: 0 })}
+            style={
+              prefersReducedMotion
+                ? undefined
+                : {
+                    transform: `perspective(1100px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
+                    transition: 'transform 180ms ease-out',
+                  }
+            }
+            className={isCentered ? 'w-full max-w-2xl text-left' : 'lg:col-span-5'}
+          >
+            {hasPhoto ? (
+              <div className="cms-card relative w-full aspect-[3/4] lg:aspect-auto lg:h-full min-h-[380px] overflow-hidden border border-[#E2DACB] dark:border-[#242833] exec-glass">
                 <img
-                  src={profile.photoUrl}
-                  alt={`${profile.fullName} — ${profile.headline} at ${profile.institution}`}
+                  src={safePhotoUrl}
+                  alt={`${profile.fullName} — ${profile.institution}`}
+                  loading="eager"
+                  decoding="async"
+                  fetchPriority="high"
                   referrerPolicy="no-referrer"
                   className="w-full h-full object-cover object-top"
                 />
                 {profile.photoCaption && (
-                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent p-5 sm:p-6">
-                    <p className="text-xs font-medium text-slate-200 tracking-wide">
+                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#07080A]/95 via-[#07080A]/55 to-transparent p-5 sm:p-6">
+                    <p className="text-xs font-medium text-[#FAF8F3] tracking-wide">
                       {profile.photoCaption}
                     </p>
                   </div>
                 )}
               </div>
-            </motion.div>
-          )}
+            ) : (
+              <div className="cms-card h-full border border-[#E2DACB] dark:border-[#242833] exec-glass p-7 sm:p-8 flex flex-col justify-between shadow-xl shadow-black/5 dark:shadow-black/45">
+                <div>
+                  <div className="flex items-center justify-between gap-4 pb-6 mb-6 border-b border-[#E2DACB] dark:border-[#242833]">
+                    <div className="w-16 h-16 rounded-xl border border-[#C9A96E]/60 bg-[#9A7B3E]/10 dark:bg-[#191C24] flex items-center justify-center font-editorial text-2xl font-semibold exec-gold-text">
+                      {(profile.fullName || 'AM')
+                        .split(' ')
+                        .map((w) => w[0])
+                        .join('')
+                        .slice(0, 2)
+                        .toUpperCase()}
+                    </div>
+                    <div className="text-right">
+                      <p className="text-xs font-mono-tabular uppercase tracking-wider exec-gold-text">
+                        {hc.dossierTitle === DEFAULT_HERO_CONTENT.dossierTitle
+                          ? t.hero.dossierTitle
+                          : hc.dossierTitle}
+                      </p>
+                      <p className="text-sm font-medium text-[#0D0F14] dark:text-[#FAF8F3] mt-0.5">
+                        {contact.location}
+                      </p>
+                    </div>
+                  </div>
+
+                  <p className="text-xs font-mono-tabular uppercase tracking-wider exec-gold-text mb-3.5">
+                    {hc.highlightsHeading === DEFAULT_HERO_CONTENT.highlightsHeading
+                      ? t.hero.highlightsHeading
+                      : hc.highlightsHeading}
+                  </p>
+                  <ul className="space-y-3 text-sm text-[#2B303D] dark:text-[#D5D1C8] leading-relaxed">
+                    {highlights.map((item, idx) => (
+                      <li key={idx} className="flex items-start gap-2.5">
+                        <span className="font-mono-tabular text-xs exec-gold-text mt-0.5 shrink-0">
+                          0{idx + 1}
+                        </span>
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="mt-8 pt-5 border-t border-[#E2DACB] dark:border-[#242833] flex items-center justify-between gap-4 text-xs">
+                  <a
+                    href={linkedinHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold exec-gold-text hover:underline inline-flex items-center gap-1"
+                  >
+                    <span>LinkedIn</span>
+                    <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                  </a>
+                  <span className="font-mono-tabular text-[#646978] dark:text-[#8E93A1]">
+                    IIM Udaipur · Hindi &amp; English
+                  </span>
+                </div>
+              </div>
+            )}
+          </motion.div>
         </div>
 
-        {/* Full-Width 4-Column Summary Row Below Hero Split */}
-        <div className="mt-12 pt-8 border-t border-slate-200/80 dark:border-[#181D27] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
-          <div>
-            <p className="text-xs font-mono-tabular text-slate-500 dark:text-slate-400 mb-1">
-              01 · Program
-            </p>
-            <p className="text-sm font-semibold text-slate-900 dark:text-white">
-              BBA (Entrepreneurship)
-            </p>
-            <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
-              IIM Udaipur · 2026–Present
-            </p>
-          </div>
-
-          <div>
-            <p className="text-xs font-mono-tabular text-slate-500 dark:text-slate-400 mb-1">
-              02 · Focus Areas
-            </p>
-            <p className="text-sm font-semibold text-slate-900 dark:text-white">
-              Strategy, Finance & Startups
-            </p>
-            <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
-              Business Research & Operations
-            </p>
-          </div>
-
-          <div>
-            <p className="text-xs font-mono-tabular text-slate-500 dark:text-slate-400 mb-1">
-              03 · Case Challenges
-            </p>
-            <p className="text-sm font-semibold text-slate-900 dark:text-white font-mono-tabular">
-              {competitionCount} National Participations
-            </p>
-            <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
-              IIT Kanpur, IIM Lucknow & more
-            </p>
-          </div>
-
-          <div>
-            <p className="text-xs font-mono-tabular text-slate-500 dark:text-slate-400 mb-1">
-              04 · Credentials
-            </p>
-            <p className="text-sm font-semibold text-slate-900 dark:text-white font-mono-tabular">
-              {certificationCount} Verified Certifications
-            </p>
-            <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
-              Harvard Business Impact, IIM Rohtak
-            </p>
-          </div>
+        {/* Full-Width 4-Column Executive Summary Strip */}
+        <div className="mt-12 sm:mt-14 pt-8 border-t border-[#E2DACB] dark:border-[#242833] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
+          {hc.summaryCards.map((card) => (
+            <div key={card.id}>
+              <p className="text-xs font-mono-tabular exec-gold-text mb-1">
+                {card.kicker}
+              </p>
+              <p className="text-sm font-semibold text-[#0D0F14] dark:text-[#FAF8F3]">{card.title}</p>
+              <p className="text-xs text-[#646978] dark:text-[#8E93A1] mt-0.5">{card.subtitle}</p>
+            </div>
+          ))}
         </div>
       </div>
     </section>
