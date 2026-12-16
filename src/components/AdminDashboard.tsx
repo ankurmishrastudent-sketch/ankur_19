@@ -115,15 +115,6 @@ function readFileAsDataUrl(file: File): Promise<string> {
 export function AdminDashboard({ portfolio, onPublished, onClose }: AdminDashboardProps) {
   const [authenticated, setAuthenticated] = useState<boolean | null>(null);
   const [ownerEmail, setOwnerEmail] = useState('');
-  const authTokenRef = useRef<string>(
-    (() => {
-      try {
-        return sessionStorage.getItem('am_admin_token') || '';
-      } catch {
-        return '';
-      }
-    })()
-  );
 
   const [emailInput, setEmailInput] = useState('');
   const [authMethod, setAuthMethod] = useState<'otp' | 'password'>('password');
@@ -205,14 +196,10 @@ export function AdminDashboard({ portfolio, onPublished, onClose }: AdminDashboa
   };
 
   const getAuthHeaders = (extra?: Record<string, string>): Record<string, string> => {
-    const headers: Record<string, string> = {
+    return {
       'X-Requested-With': 'XMLHttpRequest',
       ...(extra || {}),
     };
-    if (authTokenRef.current) {
-      headers.Authorization = `Bearer ${authTokenRef.current}`;
-    }
-    return headers;
   };
 
   useEffect(() => {
@@ -248,12 +235,6 @@ export function AdminDashboard({ portfolio, onPublished, onClose }: AdminDashboa
         headers: getAuthHeaders(),
       });
       if (res.status === 401) {
-        authTokenRef.current = '';
-        try {
-          sessionStorage.removeItem('am_admin_token');
-        } catch {
-          // Ignore storage error
-        }
         setAuthenticated(false);
         return;
       }
@@ -414,7 +395,6 @@ export function AdminDashboard({ portfolio, onPublished, onClose }: AdminDashboa
       const data = ct.includes('application/json')
         ? ((await res.json()) as {
             authenticated?: boolean;
-            token?: string;
             email?: string;
             error?: string;
           })
@@ -422,12 +402,6 @@ export function AdminDashboard({ portfolio, onPublished, onClose }: AdminDashboa
       if (!res.ok || !data.authenticated) {
         setAuthError(data.error || 'Authentication failed.');
       } else {
-        authTokenRef.current = data.token || '';
-        try {
-          if (data.token) sessionStorage.setItem('am_admin_token', data.token);
-        } catch {
-          // Ignore storage error
-        }
         if (data.email) setOwnerEmail(data.email);
         setAuthenticated(true);
         setPasswordInput('');
@@ -442,9 +416,7 @@ export function AdminDashboard({ portfolio, onPublished, onClose }: AdminDashboa
   };
 
   const handleLogout = async () => {
-    authTokenRef.current = '';
     try {
-      sessionStorage.removeItem('am_admin_token');
       await fetch('/api/admin/logout', { method: 'POST', credentials: 'include' });
     } catch {
       // Clear local session state even if network request fails
@@ -4781,12 +4753,12 @@ export function AdminDashboard({ portfolio, onPublished, onClose }: AdminDashboa
                 <input type="password" required value={currentPw} onChange={(e) => setCurrentPw(e.target.value)} className={inputClass} />
               </div>
               <div>
-                <label className={labelClass}>New Passcode (min 6 characters)</label>
-                <input type="password" required minLength={6} value={newPw} onChange={(e) => setNewPw(e.target.value)} className={inputClass} />
+                <label className={labelClass}>New Passcode (min 16 characters)</label>
+                <input type="password" required minLength={16} value={newPw} onChange={(e) => setNewPw(e.target.value)} className={inputClass} />
               </div>
               <div>
                 <label className={labelClass}>Confirm New Passcode</label>
-                <input type="password" required minLength={6} value={confirmPw} onChange={(e) => setConfirmPw(e.target.value)} className={inputClass} />
+                <input type="password" required minLength={16} value={confirmPw} onChange={(e) => setConfirmPw(e.target.value)} className={inputClass} />
               </div>
               <button
                 type="submit"
