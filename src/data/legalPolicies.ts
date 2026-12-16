@@ -39,7 +39,7 @@ export function getLegalPolicies(ownerName: string, ownerEmail: string): PolicyD
       title: 'Privacy Policy',
       shortTitle: 'Privacy Policy',
       summary:
-        'Explains what personal data is collected when you interact with this portfolio, why it is processed, your rights under India’s Digital Personal Data Protection (DPDP) framework, and how to request correction or deletion.',
+        'Describes the information processed when you use this portfolio, why it is used, and how to contact the owner with a privacy request.',
       effectiveDate: POLICY_EFFECTIVE_DATE,
       lastUpdated: POLICY_LAST_UPDATED,
       blocks: [
@@ -47,40 +47,39 @@ export function getLegalPolicies(ownerName: string, ownerEmail: string): PolicyD
           heading: '1. Scope & Data Fiduciary Context',
           paragraphs: [
             `This Privacy Policy describes how personal data is collected, stored, and used on the personal portfolio website owned and operated individually by ${safeName} (“I”, “me”, or “the Portfolio Owner”).`,
-            'This website is an independent student and personal portfolio—not a corporate entity or registered commercial service. Where Indian privacy law applies, including principles aligned with the Digital Personal Data Protection Act, 2023 (DPDP Act), data is processed strictly on the basis of your voluntary submission, explicit consent (where requested), or legitimate site-security administration.',
+            'This is an independent personal portfolio, not a corporate service. This notice describes current site behavior and is not legal advice or a statement that the site has been audited for compliance with any particular law.',
           ],
         },
         {
           heading: '2. Personal Data Collected & Purpose',
           paragraphs: [
-            'I practice data minimization and collect only information you intentionally submit or technical preferences stored locally in your browser:',
+            'The site processes information you submit, browser preferences needed for site features, and optional analytics only after you grant consent:',
           ],
           bullets: [
             'Contact, Meeting & Opportunity Forms: Name, email address, optional phone/WhatsApp number, organisation/role details (if entered), preferred meeting date/time, subject, and message—collected solely to read and reply to your enquiry or schedule a discussion.',
             'Reviews & Feedback Submissions: Name, role/title, optional organisation, and feedback message—collected to evaluate and display verified reviews or respectful feedback after moderation review.',
             'Comment Appeals & Abuse Reports: Reason for appeal or report, optional context notes, and an anonymized cryptographic client hash used strictly for rate-limiting and repeat-offender spam prevention.',
             'Newsletter / Portfolio Updates: Name (optional) and email address—collected only when you explicitly consent via checkbox or subscription modal to receive occasional portfolio updates, with a one-click unsubscribe token.',
-            'Aggregate Visit & Diagnostic Counts: Anonymous session IDs generated in your browser and aggregate page/section counters used solely to measure portfolio traffic and site performance without identifying individuals.',
+            'Optional analytics: If you choose “Accept Analytics”, a random browser identifier and aggregate visitor, page/section, resume-action, and performance counts may be recorded. These measurements are not sent when analytics consent has not been granted.',
           ],
         },
         {
           heading: '3. Automated Screening & Third-Party Services',
           paragraphs: [
             'Submitted feedback comments and appeals undergo automated rule-based and optional server-side text safety screening (which may pass comment text—without your email address—to the configured Gemini API solely for abuse/spam classification).',
-            'Optional external analytics (such as Google Analytics, only if configured by the site owner via VITE_GA_MEASUREMENT_ID) remain completely blocked unless you explicitly select “Accept Analytics” in the Cookie & Analytics Consent banner.',
-            'I never sell, rent, trade, or share visitor personal details with advertisers, data brokers, or unrelated third parties.',
+            'Optional Google Analytics is loaded only when configured by the owner and after you select “Accept Analytics”. Contact, newsletter, and other form data is held in the server-side portfolio store; email content may be sent through the delivery provider configured by the owner. Comment text may be sent to Gemini for abuse classification when that server integration is configured.',
+            'Information is not sold or shared with advertisers. Hosting, email, OAuth, and moderation providers may process information needed to deliver their respective services; their own policies also apply.',
           ],
         },
         {
-          heading: '4. Your Rights Under India DPDP Principles',
+          heading: '4. Privacy Requests',
           paragraphs: [
-            'In alignment with applicable Indian data protection principles, you may exercise the following rights regarding personal data you submitted here:',
+            'You may contact the owner to ask about or request a correction or deletion of information you submitted. Requests are reviewed individually; this statement does not promise a particular legal outcome or response deadline.',
           ],
           bullets: [
-            'Right to Access Information: Request a summary of personal data associated with your email or submission.',
-            'Right to Correction & Erasure: Request correction of inaccurate details or permanent deletion of your messages, enquiries, meeting requests, newsletter record, or submitted reviews.',
-            'Right to Withdraw Consent: Unsubscribe from update emails at any time or change your browser analytics preference from “Accept Analytics” back to “Essential Only”.',
-            `Grievance & Privacy Contact: Email ${safeEmail} with the subject “Privacy / Data Request” and relevant details; requests are reviewed directly by ${safeName}.`,
+            'You can unsubscribe from newsletter emails using the link in a campaign and change or withdraw analytics consent through the cookie preferences control.',
+            'For a data question or removal request, email the owner with the address used for the submission and enough detail to locate the record.',
+            `Privacy contact: ${safeEmail}. Please do not include passwords, financial details, or other sensitive information in a request.`,
           ],
         },
       ],
@@ -147,19 +146,19 @@ export function getLegalPolicies(ownerName: string, ownerEmail: string): PolicyD
             'The following items are essential for core functionality and security and do not require marketing consent:',
           ],
           bullets: [
-            'am_admin_session (HttpOnly Cookie, 24-hour expiry): Set strictly when the portfolio owner signs into the protected Admin Dashboard. Not set for public visitors.',
+            'am_admin_session (HttpOnly Cookie, 12-hour expiry): Set when the portfolio owner signs into the protected Admin Dashboard. Not set for public visitors.',
             'am_theme (localStorage): Remembers your Dark or Light mode visual preference.',
             'am_language (localStorage): Remembers your English (EN) or हिन्दी (हि) interface language preference.',
             'am_analytics_consent (localStorage): Remembers whether you selected “Accept Analytics” or “Essential Only”.',
-            'am_unique_visitor_id (localStorage): Random anonymous session token used to avoid double-counting the same browser session in the aggregate Visitor counter.',
+            'am_unique_visitor_id (localStorage): Random browser identifier created only after you accept analytics, used to avoid double-counting that browser in aggregate visitor counts.',
             'am_visitor_email / am_visitor_name / am_thankyou_sent / am_subscribe_choice (sessionStorage & localStorage): Temporarily stored only when you voluntarily enter your email in a form or respond to the update prompt.',
           ],
         },
         {
           heading: '3. Optional Analytics & Performance Diagnostics',
           paragraphs: [
-            'Non-essential performance diagnostics (Core Web Vitals speed timings sent anonymously via /api/analytics/vitals) and optional Google Analytics (only active if a Measurement ID is configured by the owner) are executed ONLY if you click “Accept Analytics”.',
-            'If you choose “Essential Only”, optional Google Analytics scripts and non-essential performance beacons do not load. You can update or reset your preference below at any time.',
+            'Visitor counts, page/section events, resume-action events, Core Web Vitals, and optional Google Analytics are sent only after you select “Accept Analytics”. Google Analytics also requires a Measurement ID configured by the owner.',
+            'If you choose “Essential Only”, these analytics requests are not sent. You can change your preference using the cookie preferences control in the site footer.',
           ],
         },
       ],
@@ -270,7 +269,7 @@ export function getLegalPolicies(ownerName: string, ownerEmail: string): PolicyD
         {
           heading: '2. How Your Submission Is Used',
           paragraphs: [
-            'Details entered into contact, meeting, or enquiry forms are stored securely in the owner’s private inbox store solely to evaluate your inquiry and reply directly to you.',
+            'Details entered into contact, meeting, or enquiry forms are stored in the owner’s server-side portfolio data store so the owner can review and reply to your inquiry. Email notifications depend on the provider configured for the site.',
             'Your submission is protected by human-verification spam checks and server-side rate limiting. Optional reply-by-email links (mailto:) open your own email client only when you click them.',
           ],
         },
@@ -294,21 +293,20 @@ export function getLegalPolicies(ownerName: string, ownerEmail: string): PolicyD
         {
           heading: '1. Retention Schedules by Data Category',
           paragraphs: [
-            'Personal data is retained only for as long as necessary to fulfill the purpose for which it was collected or to maintain site security:',
+            'The portfolio does not currently implement automatic deletion schedules for form submissions or newsletter records. The owner should review and remove records when they are no longer needed; backups or third-party providers may retain copies under their own practices.',
           ],
           bullets: [
-            'Contact Messages, Meeting Requests & Opportunity Enquiries: Retained in the owner’s private portfolio inbox until the conversation is concluded or you request deletion, whichever is earlier (reviewed periodically).',
-            'Approved Reviews & Testimonials: Displayed on the site while relevant or until you request removal.',
-            'Flagged / Rejected Comments & Moderation Logs: Retained temporarily alongside anonymized actor hashes solely to prevent repeat abuse and review submitted appeals.',
-            'Newsletter Subscriptions: Retained until you click Unsubscribe in any update, submit your email in the Unsubscribe panel, or request deletion.',
-            'Aggregate Visitor & Analytics Counts: Stored purely as anonymous daily/weekly counts without personal identities.',
+            'Contact Messages, Meeting Requests & Opportunity Enquiries: Stored server-side for owner review; no automatic expiry is currently implemented.',
+            'Approved Reviews & Testimonials: Displayed publicly while approved. Other submissions and moderation records are held in the server-side data store; no automatic expiry is currently implemented.',
+            'Newsletter Subscriptions: Unsubscribe changes the subscription status and suppresses future campaigns; it does not automatically erase the record.',
+            'Analytics: Daily visitor and page-view buckets are limited to 90 days by the server. Aggregate lifetime totals and some weekly history may remain longer.',
           ],
         },
         {
           heading: '2. How to Request Data Access or Deletion',
           paragraphs: [
-            `You may request permanent deletion or correction of any personal record at any time by emailing ${safeEmail} from the email address used in your submission (or identifying your review/message details).`,
-            'Verified deletion requests are honored promptly by permanently removing the record from the portfolio data store, except where limited anonymized security logs must remain temporarily to prevent active abuse.',
+            `To request correction or deletion, email ${safeEmail} from the address used in your submission or provide enough information to identify the record.`,
+            'The owner will review requests and explain any limits. Removing a record from the active portfolio store may not remove copies already present in backups, email accounts, or third-party provider systems.',
           ],
         },
       ],

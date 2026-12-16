@@ -6,3 +6,6 @@ coverage/
 *.log
 .env*
 !.env.example
+/data/auth.json
+/data/.session-secret
+/data/uploads/

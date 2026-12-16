@@ -90,9 +90,35 @@ const AUTH_FILE = path.resolve(DATA_DIR, 'auth.json');
 const DEFAULT_RESUME_FILENAME = 'Ankur_Mishra_Professional_Resume.pdf';
 
 const SESSION_COOKIE = 'am_admin_session';
-const SESSION_SECRET =
-  process.env.ADMIN_SESSION_SECRET ||
-  crypto.createHash('sha256').update(path.resolve(__dirname)).digest('hex');
+function loadSessionSecret(): string {
+  const configuredSecret = process.env.ADMIN_SESSION_SECRET?.trim();
+  if (configuredSecret) {
+    if (Buffer.byteLength(configuredSecret) < 32) {
+      throw new Error('ADMIN_SESSION_SECRET must contain at least 32 bytes.');
+    }
+    return configuredSecret;
+  }
+
+  const secretPath = path.resolve(DATA_DIR, '.session-secret');
+  fs.mkdirSync(DATA_DIR, { recursive: true });
+  try {
+    const storedSecret = fs.readFileSync(secretPath, 'utf8').trim();
+    if (storedSecret) return storedSecret;
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+  }
+
+  const generatedSecret = crypto.randomBytes(48).toString('base64url');
+  try {
+    fs.writeFileSync(secretPath, generatedSecret, { encoding: 'utf8', mode: 0o600, flag: 'wx' });
+    return generatedSecret;
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error;
+    return fs.readFileSync(secretPath, 'utf8').trim();
+  }
+}
+
+const SESSION_SECRET = loadSessionSecret();
 const SPAM_CHALLENGE_SECRET = crypto.randomBytes(32).toString('hex');
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const envOwnerEmail = (process.env.OWNER_ADMIN_EMAIL || '').trim().toLowerCase();
@@ -154,8 +180,34 @@ interface StoredAnalytics {
 }
 
 const activeOtps = new Map<string, OtpRecord>();
+const authRateLimits = new Map<string, { count: number; resetAt: number }>();
 let syncCount = 0;
 let lastSyncedAt = new Date().toISOString();
+
+function getAuthRateLimit(
+  req: express.Request,
+  action: string,
+  limit: number,
+  windowMs: number
+): number {
+  const now = Date.now();
+  for (const [key, bucket] of authRateLimits) {
+    if (bucket.resetAt <= now) authRateLimits.delete(key);
+  }
+  const key = `${action}:${req.ip || req.socket.remoteAddress || 'unknown'}`;
+  const bucket = authRateLimits.get(key);
+  if (!bucket || bucket.resetAt <= now) {
+    if (authRateLimits.size >= 5000) {
+      const oldestKey = authRateLimits.keys().next().value;
+      if (oldestKey) authRateLimits.delete(oldestKey);
+    }
+    authRateLimits.set(key, { count: 1, resetAt: now + windowMs });
+    return 0;
+  }
+  if (bucket.count >= limit) return Math.ceil((bucket.resetAt - now) / 1000);
+  bucket.count += 1;
+  return 0;
+}
 
 function hashOtp(code: string): string {
   return crypto.createHmac('sha256', SESSION_SECRET).update(code).digest('hex');
@@ -549,7 +601,12 @@ function readJsonArray<T>(filePath: string): T[] {
 }
 
 function writeJsonFile(filePath: string, data: unknown): void {
-  fs.writeFileSync(filePath, JSON.stringify(data, null, 2), 'utf8');
+  const tempPath = `${filePath}.${process.pid}.${crypto.randomBytes(6).toString('hex')}.tmp`;
+  fs.writeFileSync(tempPath, JSON.stringify(data, null, 2), {
+    encoding: 'utf8',
+    mode: 0o600,
+  });
+  fs.renameSync(tempPath, filePath);
 }
 
 function recordEmailHistory(entry: Omit<EmailHistoryItem, 'id' | 'createdAt'>): EmailHistoryItem {
@@ -868,7 +925,11 @@ function ensureDirectoriesAndSeeds(): void {
   }
 
   if (!fs.existsSync(AUTH_FILE)) {
-    const initialPassword = process.env.ADMIN_PASSWORD || 'Ankur2007@';
+    const configuredPassword = process.env.ADMIN_PASSWORD;
+    if (configuredPassword && Buffer.byteLength(configuredPassword) < 16) {
+      throw new Error('ADMIN_PASSWORD must contain at least 16 characters.');
+    }
+    const initialPassword = configuredPassword || crypto.randomBytes(32).toString('base64url');
     const salt = crypto.randomBytes(16).toString('hex');
     const hash = crypto.scryptSync(initialPassword, salt, 64).toString('hex');
     const record: AuthRecord = {
@@ -877,6 +938,11 @@ function ensureDirectoriesAndSeeds(): void {
       updatedAt: new Date().toISOString(),
     };
     writeJsonFile(AUTH_FILE, record);
+  } else if (verifyPassword('Ankur2007@')) {
+    updatePassword(crypto.randomBytes(32).toString('base64url'));
+    console.warn(
+      'Rotated the legacy default admin password. Configure ADMIN_PASSWORD or use the owner OTP to sign in.'
+    );
   }
 }
 
@@ -932,10 +998,27 @@ function readVersions(): PortfolioVersionEntry[] {
   return readJsonArray<PortfolioVersionEntry>(PORTFOLIO_VERSIONS_FILE);
 }
 
-function saveVersionSnapshot(snapshot: PortfolioData, label?: string, summary?: string): PortfolioVersionEntry {
+function saveVersionSnapshot(
+  snapshot: PortfolioData,
+  label?: string,
+  summary?: string,
+  clearHistory = false
+): PortfolioVersionEntry {
+  const existingVersions = readVersions();
+  const nextVersionNumber =
+    clearHistory
+      ? 1
+      : existingVersions.reduce(
+          (highest, version) =>
+            version &&
+            Number.isFinite(version.versionNumber)
+              ? Math.max(highest, version.versionNumber)
+              : highest,
+          0
+        ) + 1;
   const entry: PortfolioVersionEntry = {
     id: `ver_${Date.now()}_${crypto.randomBytes(2).toString('hex')}`,
-    versionNumber: 1,
+    versionNumber: nextVersionNumber,
     label: (label || '').trim().slice(0, 80) || 'Latest Version',
     createdAt: new Date().toISOString(),
     summary:
@@ -943,12 +1026,18 @@ function saveVersionSnapshot(snapshot: PortfolioData, label?: string, summary?: 
       `${(snapshot.customPages || []).length} custom pages, ${(snapshot.customSections || []).length} custom sections`,
     snapshot: normalizePortfolioData(snapshot),
   };
-  writeJsonFile(PORTFOLIO_VERSIONS_FILE, [entry]);
+  writeJsonFile(
+    PORTFOLIO_VERSIONS_FILE,
+    clearHistory ? [entry] : [entry, ...existingVersions].slice(0, 50)
+  );
   return entry;
 }
 
 function getPublicPortfolioView(): PortfolioData {
   const full = readPortfolio();
+  const publicContact = { ...full.contact };
+  delete publicContact.notificationEmail;
+  delete publicContact.emailNotificationsEnabled;
   const approvedTestimonials = readJsonArray<TestimonialItem>(TESTIMONIALS_FILE)
     .filter((t) => t.status === 'approved')
     .map((t) => ({
@@ -972,6 +1061,7 @@ function getPublicPortfolioView(): PortfolioData {
 
   return {
     ...full,
+    contact: publicContact,
     certifications: Array.isArray(full.certifications) ? full.certifications : [],
     competitions: [],
     builtInSections: publicBuiltInSections,
@@ -1080,20 +1170,20 @@ function parseCookies(cookieHeader: string | undefined): Record<string, string> 
     const idx = part.indexOf('=');
     if (idx === -1) continue;
     const key = part.slice(0, idx).trim();
-    const val = part.slice(idx + 1).trim();
-    if (key) out[key] = decodeURIComponent(val);
+    const rawValue = part.slice(idx + 1).trim();
+    if (!key) continue;
+    try {
+      out[key] = decodeURIComponent(rawValue);
+    } catch {
+      out[key] = '';
+    }
   }
   return out;
 }
 
 function isAuthenticatedRequest(req: express.Request): boolean {
-  const authHeader = req.headers.authorization;
-  const bearerToken =
-    typeof authHeader === 'string' && authHeader.startsWith('Bearer ')
-      ? authHeader.slice(7).trim()
-      : '';
   const cookies = parseCookies(req.headers.cookie);
-  const token = bearerToken || cookies[SESSION_COOKIE];
+  const token = cookies[SESSION_COOKIE];
   if (!token) return false;
   const parts = token.split('.');
   if (parts.length !== 2) return false;
@@ -1133,15 +1223,19 @@ function requireAdmin(
     return;
   }
   if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method.toUpperCase())) {
-    const xRequested = req.headers['x-requested-with'];
-    const authHeader = req.headers.authorization;
     const origin = req.headers.origin;
-    const host = req.headers.host;
-    const hasCustomHeader = xRequested === 'XMLHttpRequest' || (typeof authHeader === 'string' && authHeader.startsWith('Bearer '));
-    const sameOrigin = !origin || !host || origin.includes(host);
-    if (!hasCustomHeader && !sameOrigin) {
-      res.status(403).json({ error: 'CSRF check failed.' });
-      return;
+    if (origin) {
+      let sameOrigin = false;
+      try {
+        const requestOrigin = new URL(`${req.protocol}://${req.get('host')}`).origin;
+        sameOrigin = new URL(origin).origin === requestOrigin;
+      } catch {
+        sameOrigin = false;
+      }
+      if (!sameOrigin) {
+        res.status(403).json({ error: 'CSRF check failed.' });
+        return;
+      }
     }
   }
   next();
@@ -2245,7 +2339,20 @@ async function startServer(): Promise<void> {
   });
 
   app.post('/api/visitors/hit', (req, res) => {
-    const { sessionId } = req.body as { sessionId?: string };
+    const body = (req.body || {}) as { sessionId?: string; analyticsConsent?: string };
+    if (body.analyticsConsent !== 'granted') {
+      const store = readVisitors();
+      const analytics = readAnalytics();
+      const weekInfo = getCurrentIstWeekInfo();
+      res.json({
+        totalVisitors: Math.max(store.totalVisitors, analytics.totalVisitors),
+        weeklyVisitors: analytics.currentWeek?.sessions.length || 0,
+        weeklyVisits: analytics.currentWeek?.totalVisits || 0,
+        weekLabel: analytics.currentWeek?.weekLabel || weekInfo.weekLabel,
+      });
+      return;
+    }
+    const { sessionId } = body;
     const cleanId = (sessionId || '').trim().slice(0, 80);
     const store = readVisitors();
     const analytics = readAnalytics();
@@ -2363,11 +2470,17 @@ async function startServer(): Promise<void> {
 
   // Public Genuine Analytics Event Logger
   app.post('/api/analytics/event', (req, res) => {
-    const { type, section, label } = (req.body || {}) as {
+    const body = (req.body || {}) as {
       type?: 'section_view' | 'service_interest' | 'cv_preview' | 'cv_download' | 'cv_open';
       section?: string;
       label?: string;
+      analyticsConsent?: string;
     };
+    if (body.analyticsConsent !== 'granted') {
+      res.status(204).end();
+      return;
+    }
+    const { type, section, label } = body;
     const analytics = readAnalytics();
 
     if (type === 'section_view' && typeof section === 'string' && section.trim()) {
@@ -2395,7 +2508,12 @@ async function startServer(): Promise<void> {
       fcpMs?: number;
       cls?: number;
       ttfbMs?: number;
+      analyticsConsent?: string;
     };
+    if (body.analyticsConsent !== 'granted') {
+      res.status(204).end();
+      return;
+    }
     const analytics = readAnalytics();
     const prev = analytics.webVitals || { samples: 0 };
     const n = prev.samples;
@@ -2428,6 +2546,12 @@ async function startServer(): Promise<void> {
 
   app.post('/api/admin/request-otp', async (req, res, next) => {
     try {
+      const retryAfterSeconds = getAuthRateLimit(req, 'otp', 3, 15 * 60 * 1000);
+      if (retryAfterSeconds) {
+        res.setHeader('Retry-After', String(retryAfterSeconds));
+        res.status(429).json({ error: 'Too many OTP requests. Please try again later.' });
+        return;
+      }
       const { email } = (req.body || {}) as { email?: string };
       const normalized = String(email || '').trim().toLowerCase();
       if (!normalized || normalized !== OWNER_ADMIN_EMAIL) {
@@ -2486,7 +2610,13 @@ async function startServer(): Promise<void> {
   });
 
   app.post('/api/admin/login', (req, res) => {
-    const { email, password, otp } = req.body as {
+    const retryAfterSeconds = getAuthRateLimit(req, 'login', 10, 15 * 60 * 1000);
+    if (retryAfterSeconds) {
+      res.setHeader('Retry-After', String(retryAfterSeconds));
+      res.status(429).json({ error: 'Too many login attempts. Please try again later.' });
+      return;
+    }
+    const { email, password, otp } = (req.body || {}) as {
       email?: string;
       password?: string;
       otp?: string;
@@ -2550,7 +2680,7 @@ async function startServer(): Promise<void> {
       path: '/',
       maxAge: 1000 * 60 * 60 * 12,
     });
-    res.json({ authenticated: true, token, email: OWNER_ADMIN_EMAIL });
+    res.json({ authenticated: true, email: OWNER_ADMIN_EMAIL });
   });
 
   app.post('/api/admin/logout', (_req, res) => {
@@ -2559,6 +2689,12 @@ async function startServer(): Promise<void> {
   });
 
   app.post('/api/admin/change-password', requireAdmin, (req, res) => {
+    const retryAfterSeconds = getAuthRateLimit(req, 'password-change', 5, 15 * 60 * 1000);
+    if (retryAfterSeconds) {
+      res.setHeader('Retry-After', String(retryAfterSeconds));
+      res.status(429).json({ error: 'Too many password changes attempted. Please try again later.' });
+      return;
+    }
     const { currentPassword, newPassword } = req.body as {
       currentPassword?: string;
       newPassword?: string;
@@ -2567,8 +2703,8 @@ async function startServer(): Promise<void> {
       res.status(400).json({ error: 'Current password is incorrect.' });
       return;
     }
-    if (!newPassword || newPassword.trim().length < 6) {
-      res.status(400).json({ error: 'New password must be at least 6 characters long.' });
+    if (!newPassword || Buffer.byteLength(newPassword.trim()) < 16) {
+      res.status(400).json({ error: 'New password must be at least 16 characters long.' });
       return;
     }
     updatePassword(newPassword.trim());
@@ -2704,7 +2840,8 @@ async function startServer(): Promise<void> {
     const entry = saveVersionSnapshot(
       latest,
       'Latest Version',
-      'Current live portfolio (all prior history cleared)'
+      'Current live portfolio (all prior history cleared)',
+      true
     );
     if (fs.existsSync(PORTFOLIO_DRAFT_FILE)) {
       fs.unlinkSync(PORTFOLIO_DRAFT_FILE);

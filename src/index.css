@@ -26,6 +26,15 @@
     scroll-padding-top: 5.5rem;
   }
 
+  :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--cms-accent-active, #9A7B3E);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background: rgb(201 169 110 / 28%);
+  }
+
   h1, h2, h3, .font-display {
     font-family: var(--font-display);
   }
@@ -60,6 +69,21 @@
 .cms-card {
   border-radius: var(--cms-card-radius, 1rem);
   transition: background-color 280ms ease, border-color 280ms ease, transform 220ms ease;
+}
+
+.portfolio-page-enter {
+  animation: portfolio-page-enter 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes portfolio-page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .exec-glass {
@@ -123,6 +147,9 @@
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  .portfolio-page-enter {
+    animation: none;
   }
   .cms-bg-primary,
   .cms-bg-alt,

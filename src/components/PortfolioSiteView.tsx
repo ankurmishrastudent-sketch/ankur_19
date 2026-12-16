@@ -88,7 +88,7 @@ export function PortfolioSiteView({
     fetch('/api/analytics/event', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ type }),
+      body: JSON.stringify({ type, analyticsConsent: 'granted' }),
     }).catch(() => {});
   };
 
@@ -271,7 +271,7 @@ export function PortfolioSiteView({
 
   if (recruiterMode && !activeCustomPage && !activeProject && !activePolicySlug) {
     return (
-      <div style={{ ...themeVars, backgroundColor: rootBg }}>
+      <div className="portfolio-page-enter" style={{ ...themeVars, backgroundColor: rootBg }}>
         <RecruiterModeView
           portfolio={portfolio}
           onExit={() => {
@@ -287,7 +287,7 @@ export function PortfolioSiteView({
   return (
     <div
       style={{ ...themeVars, backgroundColor: rootBg }}
-      className="min-h-screen text-[#0D0F14] dark:text-[#FAF8F3] transition-colors duration-200"
+      className="portfolio-page-enter min-h-screen text-[#0D0F14] dark:text-[#FAF8F3] transition-colors duration-200"
     >
       <a
         href="#main-content"

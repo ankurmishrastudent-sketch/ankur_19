@@ -4,28 +4,57 @@ import { useEffect } from 'react';
 export const CONSENT_STORAGE_KEY = 'am_analytics_consent';
 const VITALS_REPORTED_KEY = 'am_vitals_sent';
 
-function loadGoogleAnalytics(measurementId: string): void {
-  if (!measurementId || typeof document === 'undefined') return;
-  const cleanId = measurementId.trim();
-  if (!/^(G|AW|DC)-[A-Z0-9-]+$/i.test(cleanId)) return;
-  if (document.getElementById('am-gtag-script')) return;
-
-  const script = document.createElement('script');
-  script.id = 'am-gtag-script';
-  script.async = true;
-  script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(cleanId)}`;
-  document.head.appendChild(script);
-
+function updateGoogleAnalyticsConsent(consent: 'granted' | 'denied', measurementId: string): void {
   const w = window as unknown as {
     dataLayer?: unknown[][];
     gtag?: (...args: unknown[]) => void;
   };
+  if (consent === 'denied') {
+    w.gtag?.('consent', 'update', {
+      analytics_storage: 'denied',
+      ad_storage: 'denied',
+      ad_user_data: 'denied',
+      ad_personalization: 'denied',
+    });
+    return;
+  }
+
+  const cleanId = measurementId.trim();
+  if (!cleanId || !/^(G|AW|DC)-[A-Z0-9-]+$/i.test(cleanId)) return;
   w.dataLayer = w.dataLayer || [];
-  w.gtag = function gtag(...args: unknown[]) {
-    w.dataLayer?.push(args);
-  };
+  w.gtag =
+    w.gtag ||
+    function gtag(...args: unknown[]) {
+      w.dataLayer?.push(args);
+    };
+  w.gtag('consent', 'default', {
+    analytics_storage: 'denied',
+    ad_storage: 'denied',
+    ad_user_data: 'denied',
+    ad_personalization: 'denied',
+    functionality_storage: 'granted',
+    security_storage: 'granted',
+  });
+  w.gtag('consent', 'update', {
+    analytics_storage: 'granted',
+    ad_storage: 'denied',
+    ad_user_data: 'denied',
+    ad_personalization: 'denied',
+  });
   w.gtag('js', new Date());
-  w.gtag('config', cleanId, { anonymize_ip: true });
+  w.gtag('config', cleanId, {
+    anonymize_ip: true,
+    allow_google_signals: false,
+    allow_ad_personalization_signals: false,
+  });
+
+  if (!document.getElementById('am-gtag-script')) {
+    const script = document.createElement('script');
+    script.id = 'am-gtag-script';
+    script.async = true;
+    script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(cleanId)}`;
+    document.head.appendChild(script);
+  }
 }
 
 interface ConsentAnalyticsBannerProps {
@@ -130,6 +159,7 @@ export function ConsentAnalyticsBanner({
         fcpMs,
         cls: Number(cls.toFixed(3)),
         ttfbMs,
+        analyticsConsent: 'granted',
       });
       if (navigator.sendBeacon) {
         navigator.sendBeacon('/api/analytics/vitals', new Blob([payload], { type: 'application/json' }));
@@ -156,11 +186,10 @@ export function ConsentAnalyticsBanner({
     };
   }, [consent, disabled]);
 
-  // Load Google Analytics strictly when user consented and Measurement ID is configured
+  // Apply consent updates even after the Analytics script has already loaded.
   useEffect(() => {
-    if (!disabled && consent === 'granted' && gaMeasurementId) {
-      loadGoogleAnalytics(gaMeasurementId);
-    }
+    if (disabled || consent === null) return;
+    updateGoogleAnalyticsConsent(consent, gaMeasurementId);
   }, [consent, disabled, gaMeasurementId]);
 
   if (disabled || consent !== null) return null;

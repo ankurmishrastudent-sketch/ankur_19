@@ -97,8 +97,17 @@ export default function App() {
       } else {
         localStorage.setItem(CONSENT_STORAGE_KEY, choice);
       }
+      if (choice !== 'granted') {
+        localStorage.removeItem('am_unique_visitor_id');
+        localStorage.removeItem('am_visitor_count_cache');
+      }
     } catch {
       // Ignore storage error
+    }
+    if (choice !== 'granted') {
+      setVisitorCount(1);
+      setWeeklyVisitors(1);
+      setWeeklyVisits(1);
     }
   }, []);
 
@@ -140,6 +149,7 @@ export default function App() {
 
   // Unique-session portfolio visitor counter
   useEffect(() => {
+    if (analyticsConsent !== 'granted') return;
     let active = true;
     const SESSION_KEY = 'am_unique_visitor_id';
     const LOCAL_COUNT_KEY = 'am_visitor_count_cache';
@@ -162,7 +172,7 @@ export default function App() {
     fetch('/api/visitors/hit', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ sessionId }),
+      body: JSON.stringify({ sessionId, analyticsConsent }),
     })
       .then(async (res) => {
         if (!res.ok) return null;
@@ -199,7 +209,7 @@ export default function App() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [analyticsConsent]);
 
   void weeklyVisits;
 
@@ -388,7 +398,11 @@ export default function App() {
             fetch('/api/analytics/event', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ type: 'section_view', section: id }),
+              body: JSON.stringify({
+                type: 'section_view',
+                section: id,
+                analyticsConsent: 'granted',
+              }),
             }).catch(() => {});
           }
         }

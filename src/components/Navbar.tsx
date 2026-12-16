@@ -208,7 +208,7 @@ export function Navbar({
             </button>
           )}
 
-          <div className="relative" ref={langMenuRef}>
+          <div className="relative hidden sm:block" ref={langMenuRef}>
             <button
               type="button"
               onClick={() => setLangMenuOpen((prev) => !prev)}
@@ -260,7 +260,7 @@ export function Navbar({
               onClick={onOpenAdmin}
               aria-label="Open Admin Dashboard"
               title="Open Admin Dashboard"
-              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs font-semibold rounded-lg border border-[#9A7B3E]/45 dark:border-[#C9A96E]/55 bg-[#9A7B3E]/10 dark:bg-[#111318] text-[#9A7B3E] dark:text-[#C9A96E] hover:bg-[#9A7B3E] hover:text-white dark:hover:bg-[#C9A96E] dark:hover:text-[#07080A] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A96E]"
+              className="hidden sm:inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs font-semibold rounded-lg border border-[#9A7B3E]/45 dark:border-[#C9A96E]/55 bg-[#9A7B3E]/10 dark:bg-[#111318] text-[#9A7B3E] dark:text-[#C9A96E] hover:bg-[#9A7B3E] hover:text-white dark:hover:bg-[#C9A96E] dark:hover:text-[#07080A] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A96E]"
             >
               <ShieldCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span>Admin</span>
